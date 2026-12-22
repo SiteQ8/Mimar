@@ -144,7 +144,7 @@ Mimar is the Arabic word for architect.
 
 Mimar is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each check added to the tool is tried on both sample designs first, and the chapter’s list of design mistakes is then read against it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The section on anti patterns in the architecture chapter grows with the checks of the tool, and every new check is first tried on two designs, a weak one and a hardened one. It adds:
 
 - STRIDE worked through an online shop part by part, with a first mitigation for each threat (chapter 5, Principles of Security Engineering and Risk)
 - One system designed twice, weak and hardened, to show what a decision costs before anything is built (chapter 9, Application Security and Open Banking)
@@ -166,11 +166,11 @@ The [About page](https://siteq8.github.io/Mimar/about/) shows where each of thes
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-كل فحص يضاف إلى الأداة يجرب أولا على التصميمين، ثم تراجع عليه قائمة الأخطاء الشائعة في فصل المعمارية.
+تزيد قائمة الأخطاء الشائعة في فصل المعمارية مع فحوص الأداة، وكل فحص جديد يجرب قبل ذلك على تصميمين أحدهما ضعيف والآخر محصن.
 
 - تصميمان للنظام نفسه، ضعيف ومحصن، يرى القارئ فيهما أثر القرار قبل البناء (الفصل 3، إدارة المخاطر)
-- أسئلة STRIDE مطبقة على متجر إلكتروني مكونا مكونا، ومع كل تهديد أول علاج له (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- تسعة مواضع يضعف فيها التصميم، منها مدير يصل إلى قاعدة البيانات من الإنترنت مباشرة، ومع كل موضع الضابط الذي يعالجه (الفصل 13، المعمارية الأمنية)
+- أسئلة STRIDE مطبقة على متجر إلكتروني مكونا مكونا، مع أول علاج لكل تهديد (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- تسعة مواضع يضعف فيها التصميم والضابط الذي يعالج كلا منها، كمدير يصل إلى قاعدة البيانات من الإنترنت مباشرة (الفصل 13، المعمارية الأمنية)
 
 في [صفحة عن الأداة](https://siteq8.github.io/Mimar/about/ar/) موضع كل إضافة من فصول الكتاب.
 
