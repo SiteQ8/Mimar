@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The page is laid out again around the drawing. A flow that passes through a zone
+  has a lane of its own, so its line no longer runs across a box, and on a phone the
+  boxes shrink to fit.
+- The browser version names what is wrong in a model that points at an unknown zone
+  or component, as the command line always did.
+- The HTML report is lighter and prints well.
+- `mimar serve` opens the pages in folders too.
+
 ## 0.1.0
 
 First release.
