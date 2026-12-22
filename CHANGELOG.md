@@ -7,7 +7,12 @@
   boxes shrink to fit.
 - The browser version names what is wrong in a model that points at an unknown zone
   or component, as the command line always did.
-- The HTML report is lighter and prints well.
+- The HTML report is lighter, prints well and can be read on a phone.
+- All the reports list what the model names and does not define, and say that a flow with an unknown end is left out of the
+  checks. The HTML and Markdown ones used to pass over it.
+- One zone is counted as "1 zone", and what the reports called a component when it could be a flow is called a part.
+- A few mitigations are worded better, the same in the package and on the page. A test now gives both the same models and
+  compares the answers.
 - `mimar serve` opens the pages in folders too.
 
 ## 0.1.0

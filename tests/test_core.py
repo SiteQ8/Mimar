@@ -193,6 +193,19 @@ flow web -> orders proto=SQL encrypted authenticated
         self.assertIn("STRIDE", html)
         json.loads(report.to_json(r))  # must be valid JSON
 
+    def test_every_report_names_the_problems_of_the_model(self):
+        r = analyze(parse("zone a trust=5\nprocess p in a\nflow p -> ghost\nstore s in nowhere"))
+        for text in (report.to_text(r), report.to_markdown(r), report.to_html(r)):
+            self.assertIn("ghost", text)
+            self.assertIn("nowhere", text)
+            self.assertIn("left out of the checks", text)
+
+    def test_one_of_a_thing_is_not_counted_as_many(self):
+        r = analyze(parse("zone a trust=5\nentity u in a\nstore s in a\nflow u -> s encrypted"))
+        text = report.to_text(r)
+        self.assertIn("1 zone, 2 components (1 entity, 0 processes, 1 store), 1 flow\n", text)
+        self.assertIn("1 zone, 2 components, 1 flow, 2 architecture weaknesses", report.to_html(r))
+
 
 if __name__ == "__main__":
     unittest.main()

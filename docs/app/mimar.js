@@ -85,11 +85,11 @@
   var APPLIES = { entity: ["S", "R"], process: ["S", "T", "R", "I", "D", "E"], store: ["T", "R", "I", "D"], flow: ["T", "I", "D"] };
   var KIND_WORD = { entity: "external entity", process: "process", store: "data store", flow: "data flow" };
   var MIT = {
-    "entity|S": "Authenticate the entity strongly, with multi factor where it matters.",
-    "entity|R": "Log the entity's actions to a tamper evident audit trail.",
-    "process|S": "Require authenticated identity for callers, and verify it on every request.",
+    "entity|S": "Authenticate the entity strongly, with multi-factor authentication where it matters.",
+    "entity|R": "Log the entity's actions to a tamper-evident audit trail.",
+    "process|S": "Require an authenticated identity from callers, and verify it on every request.",
     "process|T": "Validate all input and protect code and configuration integrity.",
-    "process|R": "Write signed, time stamped logs that the process itself cannot quietly alter.",
+    "process|R": "Write signed, time-stamped logs that the process itself cannot quietly alter.",
     "process|I": "Enforce least privilege and return only the data a caller is entitled to.",
     "process|D": "Add rate limiting, timeouts, and resource quotas.",
     "process|E": "Separate privileges, drop them early, and check authorization on every action.",
@@ -97,7 +97,7 @@
     "store|R": "Log access to the store and keep those logs outside the store.",
     "store|I": "Encrypt data at rest and enforce access control on every read.",
     "store|D": "Provision for load, back up, and isolate the store from untrusted traffic.",
-    "flow|T": "Protect the flow with integrity, such as TLS, so it cannot be altered in transit.",
+    "flow|T": "Protect the integrity of the flow, for example with TLS, so it cannot be altered in transit.",
     "flow|I": "Encrypt the flow so its contents cannot be read in transit.",
     "flow|D": "Guard the endpoints with rate limiting and fail closed under overload."
   };
@@ -149,7 +149,7 @@
       if (highest > 0 && dt === highest && st <= UNTRUSTED_MAX && crosses)
         f.push(finding("untrusted-to-crown-" + (i + 1), "high", "The most trusted zone is reachable from an untrusted zone",
           elName(a) + " sits in an untrusted zone but reaches " + elName(b) + " in the most trusted zone. A management or core plane should never be one hop from hostile ground.",
-          "Separate the trusted zone with a gateway and a jump path, and deny direct access from low trust zones.", pair));
+          "Separate the trusted zone with a gateway and a jump host, and deny direct access from low-trust zones.", pair));
       if (crosses && !fl.encrypted)
         f.push(finding("cleartext-crossing-" + (i + 1), "high", "Cleartext flow crosses a trust boundary",
           "The flow " + flName(fl) + " moves between zones without encryption, so anyone on the path between them can read or change it.",
@@ -167,8 +167,8 @@
     model.elemOrder.forEach(function (id) {
       var e = els[id];
       if (e.kind === "store" && e.sensitive && zt(e.zone) <= UNTRUSTED_MAX)
-        f.push(finding("sensitive-in-low-trust-" + e.id, "high", "Sensitive data store sits in a low trust zone",
-          "The store " + elName(e) + " holds sensitive data but lives in a low trust zone, close to where attackers start.",
+        f.push(finding("sensitive-in-low-trust-" + e.id, "high", "Sensitive data store sits in a low-trust zone",
+          "The store " + elName(e) + " holds sensitive data but lives in a low-trust zone, close to where attackers start.",
           "Move the store into a restricted zone with its own trust boundary and tight access control.", [e.id]));
     });
 
@@ -210,11 +210,11 @@
     var out = [];
     model.elemOrder.forEach(function (id) {
       var e = model.elements[id];
-      if (!model.zones[e.zone]) out.push("element '" + e.id + "' is in unknown zone '" + e.zone + "'");
+      if (!model.zones[e.zone]) out.push("component '" + e.id + "' is in unknown zone '" + e.zone + "'");
     });
     model.flows.forEach(function (f, i) {
-      if (!model.elements[f.src]) out.push("flow " + (i + 1) + " starts at unknown element '" + f.src + "'");
-      if (!model.elements[f.dst]) out.push("flow " + (i + 1) + " ends at unknown element '" + f.dst + "'");
+      if (!model.elements[f.src]) out.push("flow " + (i + 1) + " starts at unknown component '" + f.src + "'");
+      if (!model.elements[f.dst]) out.push("flow " + (i + 1) + " ends at unknown component '" + f.dst + "'");
     });
     return out;
   }
@@ -269,15 +269,15 @@
       lines.push({ i: i, a: a, b: b, stops: stops, way: a.band === b.band ? 0 : way });
     });
 
-    // the boxes are as wide as the fullest zone allows; past that the sheet scrolls
-    bands.forEach(function (row) {
+    // the boxes of a zone are as wide as the zone allows, so a crowded one does not cut the names of the others; past
+    // that the sheet scrolls
+    var widths = bands.map(function (row) {
       var boxes = row.filter(function (n) { return n.e; }).length;
-      wide = Math.min(wide, (room - 2 * (PAD + 14) - (row.length - boxes) * lane - (row.length - 1) * apart) / boxes);
+      return Math.max(92, Math.floor(Math.min(wide, (room - 2 * (PAD + 14) - (row.length - boxes) * lane - (row.length - 1) * apart) / boxes)));
     });
-    wide = Math.max(92, Math.floor(wide));
     var BOX = 58;
     Object.keys(box).forEach(function (id) {
-      var n = box[id]; n.w = wide; n.name = twoLines(elName(n.e), wide - (n.e.kind === "entity" ? 26 : 14));
+      var n = box[id]; n.w = widths[n.band]; n.name = twoLines(elName(n.e), n.w - (n.e.kind === "entity" ? 26 : 14));
       if (n.name.length > 1) BOX = 76;
     });
     function need(row) { return row.reduce(function (w, n) { return w + n.w; }, 0) + apart * Math.max(0, row.length - 1); }
@@ -316,13 +316,18 @@
     while (text.length > 2 && pen.measureText(text + "\u2026").width > room) text = text.slice(0, -1);
     return text.trim() + "\u2026";
   }
-  // a long name takes two lines, broken where the longer line is shortest
+  // a long name takes two lines, broken where the longer line is shortest. When even that is too long the first line
+  // takes the words that fit, and only the second one is cut.
   function twoLines(text, room) {
     if (fit(text, room) === text || text.indexOf(" ") < 0) return [fit(text, room)];
     var words = text.split(" "), best = null;
     for (var i = 1; i < words.length; i++) {
       var two = [words.slice(0, i).join(" "), words.slice(i).join(" ")], w = Math.max(pen.measureText(two[0]).width, pen.measureText(two[1]).width);
       if (!best || w < best.w) best = { w: w, two: two };
+    }
+    if (best.w > room) {
+      var n = words.length - 1; while (n > 1 && pen.measureText(words.slice(0, n).join(" ")).width > room) n--;
+      best.two = [words.slice(0, n).join(" "), words.slice(n).join(" ")];
     }
     return best.two.map(function (t) { return fit(t, room); });
   }
@@ -398,7 +403,7 @@
   /* ---------- app ---------- */
   var EXAMPLES = {
     shop: 'name=Online shop\n\nzone internet trust=0 label="Public internet"\nzone dmz trust=3 label="Public facing"\nzone app trust=6 label="Application"\nzone data trust=9 label="Restricted data"\n\nentity customer in internet label="Customer"\nentity admin in internet label="Administrator"\nprocess web in dmz label="Web frontend"\nprocess api in app label="Order API"\nstore orders in data sensitive label="Customer orders"\nstore cache in app label="Session cache"\n\nflow customer -> web proto=HTTPS encrypted authenticated label="Browse and buy"\nflow web -> api proto=HTTP label="Order requests"\nflow api -> orders proto=SQL encrypted label="Read and write orders"\nflow api -> cache proto=redis label="Session lookups"\nflow admin -> orders proto=SQL label="Direct admin queries"\n',
-    hardened: 'name=Online shop, hardened\n\nzone internet trust=0 label="Public internet"\nzone dmz trust=3 label="Public facing"\nzone app trust=6 label="Application"\nzone data trust=9 label="Restricted data"\n\nentity customer in internet label="Customer"\nentity admin in internet label="Administrator"\nprocess web in dmz label="Web frontend"\nprocess api in app label="Order API"\nprocess adminportal in app label="Admin portal"\nstore orders in data sensitive label="Customer orders"\nstore cache in app label="Session cache"\n\nflow customer -> web proto=HTTPS encrypted authenticated label="Browse and buy"\nflow web -> api proto=HTTPS encrypted authenticated label="Order requests"\nflow api -> orders proto=SQL encrypted authenticated label="Read and write orders"\nflow api -> cache proto=redis encrypted label="Session lookups"\nflow admin -> adminportal proto=HTTPS encrypted authenticated label="Admin sign in"\nflow adminportal -> orders proto=SQL encrypted authenticated label="Mediated admin queries"\n',
+    hardened: 'name=Online shop, hardened\n\nzone internet trust=0 label="Public internet"\nzone dmz trust=3 label="Public facing"\nzone app trust=6 label="Application"\nzone data trust=9 label="Restricted data"\n\nentity customer in internet label="Customer"\nentity admin in internet label="Administrator"\nprocess web in dmz label="Web frontend"\nprocess api in app label="Order API"\nprocess adminportal in app label="Admin portal"\nstore orders in data sensitive label="Customer orders"\nstore cache in app label="Session cache"\n\nflow customer -> web proto=HTTPS encrypted authenticated label="Browse and buy"\nflow web -> api proto=HTTPS encrypted authenticated label="Order requests"\nflow api -> orders proto=SQL encrypted authenticated label="Read and write orders"\nflow api -> cache proto=redis encrypted label="Session lookups"\nflow admin -> adminportal proto=HTTPS encrypted authenticated label="Admin sign-in"\nflow adminportal -> orders proto=SQL encrypted authenticated label="Mediated admin queries"\n',
     flat: 'name=Flat design\n\nzone all trust=5 label="One big zone"\n\nentity user in all label="User"\nprocess app in all label="Monolith"\nstore db in all sensitive label="Everything"\n\nflow user -> app proto=HTTP label="Use the app"\nflow app -> db proto=SQL label="Store data"\n'
   };
 
@@ -416,7 +421,8 @@
   function render(model) {
     var r = analyze(model), s = r.summary; last = { model: model, r: r };
     byId("result").parentNode.classList.remove("stale");
-    say(r.problems.length ? cap(r.problems.join(", ")) + "." : "");
+    var lost = r.problems.some(function (p) { return p.indexOf("flow ") === 0; });
+    say(r.problems.map(function (p) { return cap(p) + "."; }).join(" ") + (lost ? " A flow with an unknown end is left out of the checks." : ""));
     var mark = s.grade === "A" || s.grade === "B" ? "good" : s.grade === "C" ? "fair" : "poor";
     byId("score").innerHTML = !s.elements ? "" : '<span class="letter ' + mark + '"><span hidden>Grade </span>' + s.grade + '</span><span class="of">' + s.score + ' of 100</span><span class="counts">' +
       many(s.weaknesses, "weakness", "weaknesses") + ", " + many(s.threats, "threat") + ", " + many(s.elements, "component") + " in " + many(s.zones, "zone") + "</span>";

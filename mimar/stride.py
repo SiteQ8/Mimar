@@ -35,11 +35,11 @@ _APPLIES = {
 
 # a first mitigation for each (kind, category) pair
 _MITIGATION = {
-    ("entity", "S"): "Authenticate the entity strongly, with multi factor where it matters.",
-    ("entity", "R"): "Log the entity's actions to a tamper evident audit trail.",
-    ("process", "S"): "Require authenticated identity for callers, and verify it on every request.",
+    ("entity", "S"): "Authenticate the entity strongly, with multi-factor authentication where it matters.",
+    ("entity", "R"): "Log the entity's actions to a tamper-evident audit trail.",
+    ("process", "S"): "Require an authenticated identity from callers, and verify it on every request.",
     ("process", "T"): "Validate all input and protect code and configuration integrity.",
-    ("process", "R"): "Write signed, time stamped logs that the process itself cannot quietly alter.",
+    ("process", "R"): "Write signed, time-stamped logs that the process itself cannot quietly alter.",
     ("process", "I"): "Enforce least privilege and return only the data a caller is entitled to.",
     ("process", "D"): "Add rate limiting, timeouts, and resource quotas.",
     ("process", "E"): "Separate privileges, drop them early, and check authorization on every action.",
@@ -47,7 +47,7 @@ _MITIGATION = {
     ("store", "R"): "Log access to the store and keep those logs outside the store.",
     ("store", "I"): "Encrypt data at rest and enforce access control on every read.",
     ("store", "D"): "Provision for load, back up, and isolate the store from untrusted traffic.",
-    ("flow", "T"): "Protect the flow with integrity, such as TLS, so it cannot be altered in transit.",
+    ("flow", "T"): "Protect the integrity of the flow, for example with TLS, so it cannot be altered in transit.",
     ("flow", "I"): "Encrypt the flow so its contents cannot be read in transit.",
     ("flow", "D"): "Guard the endpoints with rate limiting and fail closed under overload.",
 }

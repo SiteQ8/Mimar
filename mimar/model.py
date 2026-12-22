@@ -95,12 +95,12 @@ class Model:
         problems = []
         for el in self.elements.values():
             if el.zone not in self.zones:
-                problems.append("element '" + el.id + "' is in unknown zone '" + el.zone + "'")
+                problems.append("component '" + el.id + "' is in unknown zone '" + el.zone + "'")
         for i, fl in enumerate(self.flows):
             if fl.src not in self.elements:
-                problems.append("flow " + str(i + 1) + " starts at unknown element '" + fl.src + "'")
+                problems.append("flow " + str(i + 1) + " starts at unknown component '" + fl.src + "'")
             if fl.dst not in self.elements:
-                problems.append("flow " + str(i + 1) + " ends at unknown element '" + fl.dst + "'")
+                problems.append("flow " + str(i + 1) + " ends at unknown component '" + fl.dst + "'")
         return problems
 
     def to_dict(self) -> Dict:

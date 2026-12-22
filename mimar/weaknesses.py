@@ -72,7 +72,7 @@ def find(model: Model) -> List[Dict]:
                 "The most trusted zone is reachable from an untrusted zone",
                 a.name() + " sits in an untrusted zone but reaches " + b.name() +
                 " in the most trusted zone. A management or core plane should never be one hop from hostile ground.",
-                "Separate the trusted zone with a gateway and a jump path, and deny direct access from low trust zones.",
+                "Separate the trusted zone with a gateway and a jump host, and deny direct access from low-trust zones.",
                 pair))
 
         # cleartext across a trust boundary
@@ -102,13 +102,13 @@ def find(model: Model) -> List[Dict]:
                 "Encrypt the flow so a foothold in the zone does not hand over the data.",
                 pair))
 
-    # sensitive store sitting in a low trust zone
+    # sensitive store sitting in a low-trust zone
     for el in els.values():
         if el.kind == "store" and el.sensitive and zt(el.zone) <= UNTRUSTED_MAX:
             findings.append(_finding(
                 "sensitive-in-low-trust-" + el.id, "high",
-                "Sensitive data store sits in a low trust zone",
-                "The store " + el.name() + " holds sensitive data but lives in a low trust zone, close to where attackers start.",
+                "Sensitive data store sits in a low-trust zone",
+                "The store " + el.name() + " holds sensitive data but lives in a low-trust zone, close to where attackers start.",
                 "Move the store into a restricted zone with its own trust boundary and tight access control.",
                 [el.id]))
 

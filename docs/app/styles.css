@@ -76,7 +76,7 @@ textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
 .score { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 60px; }
 .score .letter { font-weight: 600; font-size: 2.5rem; line-height: 1; color: var(--c); }
 .score .of { font-weight: 600; font-size: 1.0625rem; }
-.score .counts { color: var(--soft); font-size: .9375rem; }
+.score .counts { color: var(--soft); font-size: .9375rem; text-wrap: balance; }
 .good { --c: var(--good); }
 .fair { --c: var(--mid); }
 .poor { --c: var(--bad); }
@@ -167,6 +167,7 @@ pre code { font-size: 1em; overflow-wrap: normal; }
   .six th, .six td { padding-right: 16px; }
 }
 @media (max-width: 480px) {
+  pre { padding-inline: 14px; font-size: .75rem; }
   .links .here { display: none; }
   .beside { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .six th:nth-child(2):not(:last-child), .six td:nth-child(2) { display: none; }

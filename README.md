@@ -88,7 +88,7 @@ Architecture weaknesses  (most serious first)
 | External entity has direct data store access | High |
 | The most trusted zone is reachable from an untrusted zone | High |
 | Cleartext flow crosses a trust boundary | High |
-| Sensitive data store sits in a low trust zone | High |
+| Sensitive data store sits in a low-trust zone | High |
 | Unauthenticated flow enters a more trusted zone | Medium |
 | Sensitive data flow is not encrypted | Medium |
 | Flat architecture with no trust segmentation | Medium |
@@ -170,7 +170,7 @@ The [About page](https://siteq8.github.io/Mimar/about/) shows where each of thes
 
 - تصميمان للنظام نفسه، ضعيف ومحصن، يرى القارئ فيهما أثر القرار قبل البناء (الفصل 3، إدارة المخاطر)
 - أسئلة STRIDE مطبقة على متجر إلكتروني مكونا مكونا، مع أول علاج لكل تهديد (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- تسعة مواضع يضعف فيها التصميم والضابط الذي يعالج كلا منها، كمدير يصل إلى قاعدة البيانات من الإنترنت مباشرة (الفصل 13، المعمارية الأمنية)
+- تسعة مواضع يضعف فيها التصميم والضابط الذي يعالج كلا منها، كمدير نظام يصل إلى قاعدة البيانات من الإنترنت مباشرة (الفصل 13، المعمارية الأمنية)
 
 في [صفحة عن الأداة](https://siteq8.github.io/Mimar/about/ar/) موضع كل إضافة من فصول الكتاب.
 
@@ -179,6 +179,6 @@ The [About page](https://siteq8.github.io/Mimar/about/) shows where each of thes
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).

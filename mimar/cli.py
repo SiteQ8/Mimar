@@ -72,7 +72,7 @@ def cmd_analyze(path: str, fmt: str, output: Optional[str], color: bool) -> int:
 
 def _parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--no-color", action="store_true", help="Plain text without colors.")
+    common.add_argument("--no-color", action="store_true", help="Plain text without colours.")
     p = argparse.ArgumentParser(
         prog="mimar", parents=[common],
         description="A security architecture tool. Describe a system as trust zones, components, and "

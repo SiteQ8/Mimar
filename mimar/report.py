@@ -2,11 +2,29 @@
 from __future__ import annotations
 
 import json
-from typing import Dict
+from typing import Dict, List
 
 from . import stride
 
 _SEV_LABEL = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low": "LOW", "info": "INFO"}
+
+
+def _many(n: int, one: str, more: str = "") -> str:
+    return str(n) + " " + (one if n == 1 else more or one + "s")
+
+
+def _size(s: Dict) -> str:
+    return ", ".join([_many(s["zones"], "zone"), _many(s["elements"], "component"), _many(s["flows"], "flow"),
+                      _many(s["weaknesses"], "architecture weakness", "architecture weaknesses"),
+                      _many(s["threats"], "STRIDE threat")])
+
+
+def _problems(result: Dict) -> List[str]:
+    """What the model names and does not define, and what that leaves unchecked."""
+    out = list(result["problems"])
+    if any(p.startswith("flow ") for p in out):
+        out.append("a flow with an unknown end is left out of the checks")
+    return [p[0].upper() + p[1:] for p in out]
 
 
 def to_json(result: Dict) -> str:
@@ -21,13 +39,15 @@ def to_text(result: Dict, color: bool = False) -> str:
     out.append(f"\n{C['b']}Mimar threat model: {result['name']}{C['x']}")
     grade_color = C['g'] if s["grade"] in ("A", "B") else (C['y'] if s["grade"] == "C" else C['r'])
     out.append(f"  score {grade_color}{s['score']}/100  grade {s['grade']}{C['x']}")
-    out.append(f"  {s['zones']} zones, {s['elements']} components "
-               f"({s['entities']} entities, {s['processes']} processes, {s['stores']} stores), {s['flows']} flows")
-    out.append(f"  {s['weaknesses']} architecture weaknesses, {s['threats']} STRIDE threats")
+    out.append(f"  {_many(s['zones'], 'zone')}, {_many(s['elements'], 'component')} "
+               f"({_many(s['entities'], 'entity', 'entities')}, {_many(s['processes'], 'process', 'processes')}, "
+               f"{_many(s['stores'], 'store')}), {_many(s['flows'], 'flow')}")
+    out.append(f"  {_many(s['weaknesses'], 'architecture weakness', 'architecture weaknesses')}, "
+               f"{_many(s['threats'], 'STRIDE threat')}")
 
     if result["problems"]:
         out.append(f"\n{C['y']}Model problems:{C['x']}")
-        for p in result["problems"]:
+        for p in _problems(result):
             out.append("  - " + p)
 
     out.append(f"\n{C['b']}Architecture weaknesses{C['x']}  (most serious first)")
@@ -52,11 +72,13 @@ def to_markdown(result: Dict) -> str:
     out = []
     out.append("# Mimar threat model: " + result["name"])
     out.append("")
-    out.append("**Score " + str(s["score"]) + " of 100, grade " + s["grade"] + ".** " +
-               str(s["zones"]) + " zones, " + str(s["elements"]) + " components, " +
-               str(s["flows"]) + " flows, " + str(s["weaknesses"]) + " architecture weaknesses, " +
-               str(s["threats"]) + " STRIDE threats.")
+    out.append("**Score " + str(s["score"]) + " of 100, grade " + s["grade"] + ".** " + _size(s) + ".")
     out.append("")
+    if result["problems"]:
+        out.append("## Model problems")
+        out.append("")
+        out.extend("- " + p for p in _problems(result))
+        out.append("")
     out.append("## Architecture weaknesses")
     out.append("")
     if not result["weaknesses"]:
@@ -70,7 +92,7 @@ def to_markdown(result: Dict) -> str:
         out.append("")
     out.append("## STRIDE threat register")
     out.append("")
-    out.append("| Category | Component | Threat | First mitigation |")
+    out.append("| Category | Part | Threat | First mitigation |")
     out.append("| --- | --- | --- | --- |")
     for t in result["threats"]:
         out.append("| " + t["category_name"] + " | " + t["target_name"] + " | " +
@@ -90,11 +112,11 @@ def to_html(result: Dict) -> str:
     for t in result["threats"]:
         trows.append("<tr><td>" + _esc(t["category_name"]) + "</td><td>" + _esc(t["target_name"]) +
                      "</td><td>" + _esc(t["description"]) + "</td><td>" + _esc(t["mitigation"]) + "</td></tr>")
+    wrong = "".join("<li>" + _esc(p) + "</li>" for p in _problems(result))
+    wrong = "<h2>Model problems</h2><ul>" + wrong + "</ul>" if wrong else ""
     return _HTML.replace("{{name}}", _esc(result["name"])).replace("{{score}}", str(s["score"])) \
         .replace("{{grade}}", s["grade"]).replace("{{grade_class}}", grade_class) \
-        .replace("{{zones}}", str(s["zones"])).replace("{{elements}}", str(s["elements"])) \
-        .replace("{{flows}}", str(s["flows"])).replace("{{weaknesses}}", str(s["weaknesses"])) \
-        .replace("{{threats}}", str(s["threats"])).replace("{{wrows}}", _WEAK.replace("{{rows}}", "\n".join(rows)) if rows else "<p>None found.</p>") \
+        .replace("{{size}}", _size(s)).replace("{{problems}}", wrong).replace("{{wrows}}", _WEAK.replace("{{rows}}", "\n".join(rows)) if rows else "<p>None found.</p>") \
         .replace("{{trows}}", "\n".join(trows))
 
 
@@ -103,7 +125,7 @@ def _esc(text: str) -> str:
             .replace('"', "&quot;"))
 
 
-_WEAK = "<table><tr><th>Severity</th><th>Weakness</th><th>Control</th></tr>{{rows}}</table>"
+_WEAK = "<table><thead><tr><th>Severity</th><th>Weakness</th><th>Control</th></tr></thead><tbody>{{rows}}</tbody></table>"
 
 _HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimar: {{name}}</title>
@@ -115,12 +137,16 @@ main{max-width:1080px;margin:0 auto}h1,h2{color:var(--pen);line-height:1.3}h1{ma
 table{width:100%;margin-top:16px;border-collapse:collapse;font-size:15px}
 th,td{padding:12px 24px 12px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
 th{color:var(--soft);font-weight:400}.sev{font-weight:700}.critical,.high{color:var(--bad)}.medium{color:var(--mid)}
-tr{break-inside:avoid}
+ul{margin:16px 0 0;padding-left:20px}
+tr{break-inside:avoid}h2{break-after:avoid}
+@media screen and (max-width:720px){body{padding:24px 16px 48px}h1{font-size:25px}thead{display:none}
+tr{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}td{display:block;padding:0 0 4px;border:0}td:first-child{font-weight:700}}
+@media print{body{padding:0;background:none;font-size:11pt}table{font-size:10pt}@page{margin:16mm}}
 </style></head><body><main>
 <h1>Mimar threat model: {{name}}</h1>
 <p><span class="grade {{grade_class}}">Score {{score}} of 100, grade {{grade}}.</span>
-{{zones}} zones, {{elements}} components, {{flows}} flows, {{weaknesses}} architecture weaknesses, {{threats}} STRIDE threats.</p>
-<h2>Architecture weaknesses</h2>{{wrows}}
+{{size}}.</p>
+{{problems}}<h2>Architecture weaknesses</h2>{{wrows}}
 <h2>STRIDE threat register</h2>
-<table><tr><th>Category</th><th>Component</th><th>Threat</th><th>First mitigation</th></tr>{{trows}}</table>
+<table><thead><tr><th>Category</th><th>Part</th><th>Threat</th><th>First mitigation</th></tr></thead><tbody>{{trows}}</tbody></table>
 </main></body></html>"""
