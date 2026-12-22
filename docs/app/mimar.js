@@ -6,64 +6,83 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   /* ---------- parser ---------- */
+  // A line without its comment. A hash inside a label belongs to the label, and the curly quotes that a phone types and
+  // single ones are read as the straight ones.
+  function statement(line, at) {
+    var out = "", open = "";
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i], kind = ch === '"' ? "straight" : /[\u201c-\u201f]/.test(ch) ? "curly" : ch === "'" && (open === "single" || !out || /[\s=]$/.test(out)) ? "single" : "";
+      if (ch === "#" && !open) break;
+      if (kind && !open) { open = kind; out += '"'; }
+      else if (kind && kind === open) { open = ""; out += '"'; }
+      else out += ch;
+    }
+    if (open) throw new Error(at + ": a quote is not closed");
+    return out.trim();
+  }
   function tokenize(line) {
     var out = [], i = 0, n = line.length;
     while (i < n) {
       while (i < n && /\s/.test(line[i])) i++;
       if (i >= n) break;
       var tok = "";
-      if (line[i] === '"') {
-        i++;
-        while (i < n && line[i] !== '"') { tok += line[i]; i++; }
-        i++;
-      } else {
-        while (i < n && !/\s/.test(line[i])) {
-          if (line[i] === '"') { i++; while (i < n && line[i] !== '"') { tok += line[i]; i++; } i++; }
-          else { tok += line[i]; i++; }
-        }
+      while (i < n && !/\s/.test(line[i])) {
+        if (line[i] === '"') { i++; while (i < n && line[i] !== '"') { tok += line[i]; i++; } i++; }
+        else { tok += line[i]; i++; }
       }
       out.push(tok);
     }
     return out;
   }
-  function opts(tokens) {
+  var YES = ["yes", "true", "on", "1"], NO = ["no", "false", "off", "0"];
+  var WORDS = { zone: { trust: "text", label: "text" }, element: { sensitive: "flag", label: "text" }, flow: { proto: "text", encrypted: "flag", authenticated: "flag", label: "text" } };
+  // key=value words and bare flags. A word that is not known is named and not skipped, because "sensitve" in silence hides
+  // the weakness of the store it stands on.
+  function opts(tokens, words, at, notes) {
     var o = {};
     tokens.forEach(function (tok) {
-      if (tok.indexOf("=") >= 0) { var p = tok.split("="); o[p[0].toLowerCase()] = p.slice(1).join("="); }
-      else o[tok.toLowerCase()] = true;
+      var eq = tok.indexOf("="), key = (eq < 0 ? tok : tok.slice(0, eq)).toLowerCase(), value = eq < 0 ? "" : tok.slice(eq + 1);
+      var kind = Object.prototype.hasOwnProperty.call(words, key) ? words[key] : "", said = value.toLowerCase();
+      if (!kind) notes.push(at + " says '" + tok + "', which is not a word of the language, so it was left out");
+      else if (kind === "text" && eq < 0) notes.push(at + " says '" + tok + "' without a value, so it was left out");
+      else if (kind === "text") o[key] = value;
+      else if (eq < 0 || YES.indexOf(said) >= 0) o[key] = true;
+      else if (NO.indexOf(said) >= 0) o[key] = false;
+      else notes.push(at + " says '" + tok + "', which is neither yes nor no, so it was left out");
     });
     return o;
   }
   function parseModel(text) {
-    var model = { name: "system", zones: {}, zoneOrder: [], elements: {}, elemOrder: [], flows: [] };
+    var model = { name: "system", zones: Object.create(null), zoneOrder: [], elements: Object.create(null), elemOrder: [], flows: [], notes: [] };
     var lines = text.split("\n");
     for (var ln = 0; ln < lines.length; ln++) {
-      var line = lines[ln].split("#")[0].trim();
+      var at = "line " + (ln + 1), line = statement(lines[ln], at);
       if (!line) continue;
       var tokens = tokenize(line);
       var head = tokens[0].toLowerCase();
       if (head === "name" && line.indexOf("=") >= 0) { model.name = line.split("=").slice(1).join("=").trim().replace(/^"|"$/g, ""); continue; }
       if (head.indexOf("name=") === 0) { model.name = line.split("=").slice(1).join("=").trim().replace(/^"|"$/g, ""); continue; }
       if (head === "zone") {
-        if (tokens.length < 2) throw new Error("line " + (ln + 1) + ": zone needs a name");
-        var o = opts(tokens.slice(2));
+        if (tokens.length < 2) throw new Error(at + ": zone needs a name");
+        var o = opts(tokens.slice(2), WORDS.zone, at, model.notes);
+        if (o.trust && !/^-?\d+$/.test(o.trust)) throw new Error(at + ": trust needs a whole number, not '" + o.trust + "'");
         var zid = tokens[1];
         if (!model.zones[zid]) model.zoneOrder.push(zid);
-        model.zones[zid] = { id: zid, trust: parseInt(o.trust || 0, 10) || 0, label: (o.label && o.label !== true) ? o.label : "" };
+        model.zones[zid] = { id: zid, trust: parseInt(o.trust || 0, 10), label: o.label || "" };
       } else if (head === "entity" || head === "process" || head === "store") {
-        if (tokens.length < 4 || tokens[2].toLowerCase() !== "in") throw new Error("line " + (ln + 1) + ": expected '" + head + " <id> in <zone>'");
-        var oo = opts(tokens.slice(4));
+        if (tokens.length < 4 || tokens[2].toLowerCase() !== "in") throw new Error(at + ": expected '" + head + " <id> in <zone>'");
+        var oo = opts(tokens.slice(4), WORDS.element, at, model.notes);
         var eid = tokens[1];
         if (!model.elements[eid]) model.elemOrder.push(eid);
-        model.elements[eid] = { id: eid, kind: head, zone: tokens[3], sensitive: !!oo.sensitive, label: (oo.label && oo.label !== true) ? oo.label : "" };
+        model.elements[eid] = { id: eid, kind: head, zone: tokens[3], sensitive: !!oo.sensitive, label: oo.label || "" };
       } else if (head === "flow") {
         var ai = tokens.indexOf("->");
-        if (ai < 0) throw new Error("line " + (ln + 1) + ": a flow needs 'src -> dst'");
-        if (ai < 2 || ai + 1 >= tokens.length) throw new Error("line " + (ln + 1) + ": a flow needs 'src -> dst'");
-        var fo = opts(tokens.slice(ai + 2));
-        model.flows.push({ src: tokens[ai - 1], dst: tokens[ai + 1], protocol: (fo.proto && fo.proto !== true) ? fo.proto : "", encrypted: !!fo.encrypted, authenticated: !!fo.authenticated, label: (fo.label && fo.label !== true) ? fo.label : "" });
+        if (ai < 0) throw new Error(at + ": a flow needs 'src -> dst'");
+        if (ai < 2 || ai + 1 >= tokens.length) throw new Error(at + ": a flow needs 'src -> dst'");
+        var fo = opts(tokens.slice(ai + 2), WORDS.flow, at, model.notes);
+        model.flows.push({ src: tokens[ai - 1], dst: tokens[ai + 1], protocol: fo.proto || "", encrypted: !!fo.encrypted, authenticated: !!fo.authenticated, label: fo.label || "" });
       } else {
-        throw new Error("line " + (ln + 1) + ": unknown statement '" + tokens[0] + "'");
+        throw new Error(at + ": unknown statement '" + tokens[0] + "'");
       }
     }
     return model;
@@ -207,7 +226,7 @@
 
   /* ---------- analyze ---------- */
   function validate(model) {
-    var out = [];
+    var out = model.notes.slice();
     model.elemOrder.forEach(function (id) {
       var e = model.elements[id];
       if (!model.zones[e.zone]) out.push("component '" + e.id + "' is in unknown zone '" + e.zone + "'");

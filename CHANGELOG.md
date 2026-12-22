@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `encrypted=no`, `authenticated=no` and `sensitive=no` are read as no. They used to count as yes, which hid a weakness or
+  made one up.
+- A word that Mimar does not know is named and no longer skipped in silence. `sensitve` on a store used to take its
+  critical weakness off the list. `analyze` ends with status 1 when a part of the file could not be used.
+- A hash inside a label belongs to the label. The page used to drop the rest of the line, and the command line refused it.
+- Trust that is not a whole number is refused with its line. The page used to read `trust=high` as zero.
+- Labels may stand in the curly quotes that a phone types, or in single quotes, on the page and on the command line alike.
 - The page is laid out again around the drawing. A flow that passes through a zone
   has a lane of its own, so its line no longer runs across a box, and on a phone the
   boxes shrink to fit.

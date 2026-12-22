@@ -55,6 +55,7 @@ class Model:
     zones: Dict[str, Zone] = field(default_factory=dict)
     elements: Dict[str, Element] = field(default_factory=dict)
     flows: List[Flow] = field(default_factory=list)
+    notes: List[str] = field(default_factory=list)  # words of the file that were left out
 
     # builder helpers, handy for tests and for building a model in code
     def add_zone(self, id: str, trust: int, label: str = "") -> "Model":
@@ -92,7 +93,7 @@ class Model:
 
     def validate(self) -> List[str]:
         """Return a list of problems that make the model itself incoherent."""
-        problems = []
+        problems = list(self.notes)
         for el in self.elements.values():
             if el.zone not in self.zones:
                 problems.append("component '" + el.id + "' is in unknown zone '" + el.zone + "'")

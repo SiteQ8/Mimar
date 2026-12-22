@@ -62,6 +62,32 @@ class TestParse(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse("zone a trust=0\nprocess p in a\nflow p q")
 
+    def test_yes_and_no_mean_what_they_say(self):
+        m = parse("zone a trust=0\nstore s in a sensitive=no\nstore t in a sensitive=yes\n"
+                  "flow s -> t encrypted=no authenticated=FALSE\nflow t -> s encrypted=true authenticated=1")
+        self.assertFalse(m.elements["s"].sensitive)
+        self.assertTrue(m.elements["t"].sensitive)
+        self.assertEqual([(f.encrypted, f.authenticated) for f in m.flows], [(False, False), (True, True)])
+        self.assertEqual(m.validate(), [])
+
+    def test_a_hash_or_an_apostrophe_belongs_to_the_label(self):
+        m = parse('zone a trust=0\nstore s in a label="Lane #4, Ali\'s" sensitive # a comment\n'
+                  "store t in a label='Old one' sensitive\nstore u in a label=\u201cCard store\u201d sensitive\nname=\"Shop #2\"")
+        self.assertEqual([e.label for e in m.elements.values()], ["Lane #4, Ali's", "Old one", "Card store"])
+        self.assertTrue(all(e.sensitive for e in m.elements.values()))
+        self.assertEqual(m.name, "Shop #2")
+        self.assertEqual(m.validate(), [])
+
+    def test_a_word_that_is_not_known_is_named(self):
+        m = parse("zone a trust=0 lable=A\nstore s in a sensitve\nstore t in a label\nflow s -> t encrypted=maybe")
+        self.assertEqual([p.split(",")[0] for p in m.validate()], [
+            "line 1 says 'lable=A'", "line 2 says 'sensitve'", "line 3 says 'label' without a value", "line 4 says 'encrypted=maybe'"])
+
+    def test_trust_is_a_number_and_a_quote_is_closed(self):
+        for text in ("zone a trust=high", "zone a trust=7.5", 'zone a trust=1 label="Open'):
+            with self.assertRaisesRegex(ValueError, "^line 1: "):
+                parse(text)
+
     def test_roundtrip_dict(self):
         m = parse(SHOP)
         m2 = Model.from_dict(json.loads(json.dumps(m.to_dict())))

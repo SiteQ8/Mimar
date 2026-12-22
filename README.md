@@ -55,6 +55,8 @@ flow admin -> orders proto=SQL label="Direct admin queries"
 | `store` | A place where data rests. Add `sensitive` when it holds data that matters. |
 | `flow` | Data moving from one component to another. Add `encrypted` and `authenticated` where they are true, and `proto=` for the protocol. |
 
+`encrypted=no` means what it says. A word that Mimar does not know, such as `sensitve`, is named under the model and at the top of the report, because a flag that is skipped in silence can hide a weakness.
+
 ## A weak design, and the same one repaired
 
 The last line of the model above is the problem. The administrator sits on the public internet and queries the orders store directly, in the clear, past every tier in between.
@@ -118,7 +120,7 @@ mimar serve                       open the browser version on this machine, from
 mimar version
 ```
 
-`analyze` ends with status 1 when it finds a critical or high weakness, so a pipeline can stop on it, and with status 2 when it cannot read the file.
+`analyze` ends with status 1 when it finds a critical or high weakness, or when there is a word or a name in the file that it could not use, so a pipeline can stop on it. It ends with status 2 when it cannot read the file.
 
 ## Limits
 

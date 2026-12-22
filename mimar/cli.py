@@ -65,9 +65,10 @@ def cmd_analyze(path: str, fmt: str, output: Optional[str], color: bool) -> int:
     else:
         print(rendered)
 
-    # a non zero exit if anything critical or high was found, useful in a pipeline
+    # a non zero exit if anything critical or high was found, or if a part of the file could not be used, so that a
+    # pipeline does not pass a design that was only half read
     sev = result["summary"]["severity"]
-    return 1 if (sev.get("critical") or sev.get("high")) else 0
+    return 1 if (sev.get("critical") or sev.get("high") or result["problems"]) else 0
 
 
 def _parser() -> argparse.ArgumentParser:
