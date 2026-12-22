@@ -8,7 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 _DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 _TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
           ".js": "text/javascript; charset=utf-8", ".json": "application/json",
-          ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
+          ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
+          ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -17,8 +18,8 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _resolve(self, path):
         path = path.split("?", 1)[0].split("#", 1)[0]
-        if path in ("/", ""):
-            path = "/index.html"
+        if path == "" or path.endswith("/"):
+            path += "index.html"
         full = os.path.normpath(os.path.join(_DOCS, path.lstrip("/")))
         return full if full.startswith(_DOCS) else None
 
@@ -44,7 +45,7 @@ class _Handler(BaseHTTPRequestHandler):
 
 def run_server(host, port, open_browser=False):
     if not os.path.isdir(_DOCS):
-        print("mimar: the docs folder was not found")
+        print("mimar: the browser version is not in the installed package, run this from a clone of the repository")
         return 1
     server = ThreadingHTTPServer((host, port), _Handler)
     url = "http://" + host + ":" + str(port) + "/"

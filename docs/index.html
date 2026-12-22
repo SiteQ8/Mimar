@@ -3,48 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mimar: a security architecture tool</title>
-<meta name="description" content="Describe your system as trust zones, components, and data flows, and see the diagram, the STRIDE threats, and the weaknesses in the architecture. Nothing is uploaded.">
+<title>Mimar: a threat model from a short text</title>
+<meta name="description" content="Write a system as trust zones, components and data flows. Mimar draws it, grades it, lists the STRIDE threats and names the control that fixes each weakness.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/Mimar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mimar: a threat model from a short text">
+<meta property="og:description" content="Write a system as zones, components and flows, and see where the design is weak before it is built.">
+<meta property="og:url" content="https://siteq8.github.io/Mimar/">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
 <link rel="stylesheet" href="app/styles.css">
+<meta property="og:image" content="https://siteq8.github.io/Mimar/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="3" y="20" width="26" height="9" rx="2" fill="#5a86ff" opacity="0.35"/>
-        <rect x="7" y="12" width="18" height="8" rx="2" fill="#3fd6c8" opacity="0.5"/>
-        <rect x="11" y="4" width="10" height="8" rx="2" fill="#a78bff" opacity="0.7"/>
-        <rect x="3" y="20" width="26" height="9" rx="2" fill="none" stroke="#5a86ff"/>
-        <rect x="7" y="12" width="18" height="8" rx="2" fill="none" stroke="#3fd6c8"/>
-        <rect x="11" y="4" width="10" height="8" rx="2" fill="none" stroke="#a78bff"/>
-      </svg>
-      <h1>Mimar</h1><span class="ver" id="ver"></span>
-    </div>
-    <a class="btn" href="https://github.com/SiteQ8/Mimar" style="text-decoration:none">GitHub</a>
+<a class="skip" href="#model">Skip to the model</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span>Mimar</span><span class="ver" id="ver"></span></a>
+    <nav class="links" aria-label="This page">
+      <a class="here" href="#language">The language</a>
+      <a class="here" href="#run">Run it</a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a href="https://github.com/SiteQ8/Mimar">GitHub</a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+    </nav>
   </div>
-  <p class="tag">A security architecture tool. Describe your system as trust zones, components, and the data flows between them, and Mimar draws the diagram and finds the threats: the STRIDE threat register, and the weaknesses in the shape of the architecture, each with the control that fixes it. Edit the model on the left and watch it update. Nothing you type leaves your browser.</p>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <h1>Find the weak points of a design <span class="keep">before it is built</span></h1>
+    <p class="lead">Write your system as zones, components and flows. Mimar draws it, grades it, lists the STRIDE threats and names the control that fixes each weakness. Nothing you type leaves your browser.</p>
+  </section>
 
-  <div class="cols">
-    <div class="card editor">
-      <h2>The model</h2>
-      <label>Describe zones, components, and flows. Try breaking or fixing it and watch the analysis change.</label>
-      <textarea id="model" spellcheck="false"></textarea>
-      <div class="row">
-        <button class="btn small" id="ex-shop">Online shop</button>
-        <button class="btn small" id="ex-hardened">Hardened variant</button>
-        <button class="btn small" id="ex-flat">Flat design</button>
+  <section class="bench" aria-label="The model and its drawing">
+    <div class="editor">
+      <div class="editor-head">
+        <h2 id="model-name">The model</h2>
+        <div class="examples" id="examples" role="group" aria-label="Examples">
+          <button type="button" id="ex-shop">Online shop</button>
+          <button type="button" id="ex-hardened">Hardened</button>
+          <button type="button" id="ex-flat">Flat design</button>
+        </div>
       </div>
-      <div class="err" id="err" style="display:none"></div>
+      <textarea id="model" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="model-name"></textarea>
+      <p class="err" id="err" role="status" hidden></p>
     </div>
-    <div class="card">
-      <h2>Threat model</h2>
-      <div id="out"></div>
+    <div class="result" id="result">
+      <div class="score" id="score"></div>
+      <div class="sheet" id="sheet" tabindex="0" role="group" aria-label="The drawing"></div>
+      <ul class="legend">
+        <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><path class="fl bad" d="M0 5H34"/></svg>Critical or high weakness</li>
+        <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><path class="fl mid" d="M0 5H34"/></svg>Medium weakness</li>
+        <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><path class="fl open" d="M0 5H34"/></svg>Not encrypted</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="weak-name">
+    <h2 id="weak-name">Weaknesses and what fixes them</h2>
+    <div id="weak"></div>
+  </section>
+
+  <section class="part" aria-labelledby="stride-name">
+    <h2 id="stride-name">STRIDE threats</h2>
+    <p class="lead">STRIDE names six ways a part of a system can be attacked. The number is how many parts of this design each one applies to.</p>
+    <div id="stride"></div>
+  </section>
+
+  <section class="part" id="language" aria-labelledby="language-name">
+    <h2 id="language-name">The language</h2>
+    <p class="lead">Five words, one statement to a line. Anything after a hash is a comment.</p>
+    <table class="words">
+      <thead><tr><th scope="col">Word</th><th scope="col">What it describes</th><th scope="col">Written</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">zone</th><td>A part of the system with its own level of trust. Zero is ground you do not control, and a higher number is trusted more.</td><td><code>zone dmz trust=3 label="Public facing"</code></td></tr>
+        <tr><th scope="row">entity</th><td>A person or a system outside yours, such as a customer or a supplier.</td><td><code>entity customer in internet</code></td></tr>
+        <tr><th scope="row">process</th><td>A service that does work.</td><td><code>process web in dmz</code></td></tr>
+        <tr><th scope="row">store</th><td>A place where data rests. Add <code>sensitive</code> when it holds data that matters.</td><td><code>store orders in data sensitive</code></td></tr>
+        <tr><th scope="row">flow</th><td>Data moving from one component to another. Add <code>encrypted</code> and <code>authenticated</code> where they are true.</td><td><code>flow web -> api proto=HTTPS encrypted authenticated</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="part" id="run" aria-labelledby="run-name">
+    <h2 id="run-name">Run it on your own machine</h2>
+    <div class="two">
+      <div>
+        <pre><code>git clone https://github.com/SiteQ8/Mimar.git
+cd Mimar
+python3 -m mimar analyze examples/shop.mimar</code></pre>
+        <p>It needs Python 3.9 or newer and nothing else. The report comes as text, JSON, Markdown or HTML.</p>
+      </div>
+      <div>
+        <pre><code>python3 -m mimar analyze system.mimar \
+  --format html --output report.html</code></pre>
+        <p>The command ends with an error when it finds a critical or high weakness, so a pipeline can stop on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="limits-name">
+    <h2 id="limits-name">What it does not tell you</h2>
+    <ul class="limits">
+      <li>It judges the design you wrote, not the system that is running.</li>
+      <li>STRIDE is a checklist. A full register does not prove that every threat was found.</li>
+      <li>The nine checks cover common mistakes in the shape of a design. They will miss a flaw in the logic, and they may question something you accepted on purpose.</li>
+    </ul>
+  </section>
+
+  <section class="part" aria-labelledby="beside-name">
+    <h2 id="beside-name">Which tool for what</h2>
+    <dl class="beside">
+      <div><dt>Mimar</dt><dd>You have a design. It tells you where the design is weak.</dd></div>
+      <div><dt><a href="https://siteq8.github.io/Naqsha/">Naqsha</a></dt><dd>You need a diagram. It draws one from text and passes no judgement on it.</dd></div>
+      <div><dt><a href="https://siteq8.github.io/SecureArch/">SecureArch</a></dt><dd>You would rather drag the parts into place than write them, and leave with a report.</dd></div>
+      <div><dt><a href="https://bunyan.3li.info/?lang=en">Bunyan</a></dt><dd>You have no design yet. It asks about the system and suggests the patterns it needs.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>Mimar is the Arabic word for architect. The shop on this page is made up.</p>
+    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
+  </div>
+</footer>
+<script src="app/mimar.js"></script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">معمار عمل مستقل لعلي العنزي، يحلل الوصف الذي تكتبه في متصفحك ولا يرسله إلى أي جهة ولا يتصل بأي نظام، ودرجته تعين المراجع ولا تغني عن مراجعة من يعرف النظام، والمتجر الظاهر في المثال مختلق.</span><span data-l="en" lang="en" dir="ltr">Mimar is independent work by Ali AlEnezi. It reads the description you write, in your browser, sends it nowhere and connects to no system. The grade helps a reviewer and does not replace a review by people who know the system. The shop in the example is made up.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
     </div>
   </div>
-
-  <p class="foot">Mimar means architect. STRIDE threat modeling with zero dependencies, in the browser and as a command line tool. <a href="https://github.com/SiteQ8/Mimar">Source on GitHub</a>.</p>
-</div>
-<script src="app/mimar.js"></script>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#examples" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ابدأ من مثال</span><span data-l="en" lang="en" dir="ltr">Start from an example</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر المتجر، أو المتجر نفسه بعد تحصينه، أو تصميما كله في منطقة واحدة، وقارن بينها.</span><span data-l="en" lang="en" dir="ltr">Load the shop, the same shop after it was hardened, or a design with everything in one zone, and compare them.</span></p></div>
+      <div class="sq-step" data-at="#model" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النموذج</span><span data-l="en" lang="en" dir="ltr">The model</span></h2><p><span data-l="ar" lang="ar" dir="rtl">غير سطرا أو اكتب نظامك مكانه، فتتغير النتيجة وأنت تكتب.</span><span data-l="en" lang="en" dir="ltr">Change a line, or write your own system in its place. The result follows as you type.</span></p></div>
+      <div class="sq-step" data-at="#score" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الدرجة</span><span data-l="en" lang="en" dir="ltr">The grade</span></h2><p><span data-l="ar" lang="ar" dir="rtl">يبدأ كل تصميم من 100، وكل نقطة ضعف تنقص منها بقدر خطورتها.</span><span data-l="en" lang="en" dir="ltr">Every design starts at 100, and each weakness takes points off by how serious it is.</span></p></div>
+      <div class="sq-step" data-at="#sheet" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">المناطق مرتبة من الأقل ثقة في الأعلى إلى الأكثر ثقة في الأسفل، والخط الأحمر نقطة ضعف خطيرة، والمتقطع بيانات غير مشفرة.</span><span data-l="en" lang="en" dir="ltr">Zones run from the least trusted at the top to the most trusted at the bottom. A red flow is a serious weakness and a dashed one is not encrypted.</span></p></div>
+      <div class="sq-step" data-at="#weak" hidden><h2><span data-l="ar" lang="ar" dir="rtl">نقاط الضعف وعلاجها</span><span data-l="en" lang="en" dir="ltr">Weaknesses and what fixes them</span></h2><p><span data-l="ar" lang="ar" dir="rtl">في كل صف ما الخطأ ولماذا يهم وأي ضابط يعالجه، والأخطر أولا.</span><span data-l="en" lang="en" dir="ltr">Each row says what is wrong, why it matters and which control fixes it, the most serious first.</span></p></div>
+      <div class="sq-step" data-at="#stride" hidden><h2><span data-l="ar" lang="ar" dir="rtl">تهديدات STRIDE</span><span data-l="en" lang="en" dir="ltr">STRIDE threats</span></h2><p><span data-l="ar" lang="ar" dir="rtl">عدد التهديدات من كل نوع، وتحته السجل الكامل وفيه أول علاج لكل تهديد.</span><span data-l="en" lang="en" dir="ltr">How many threats there are of each kind. The full register below gives a first mitigation for each.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="mimar-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

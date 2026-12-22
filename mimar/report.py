@@ -84,10 +84,8 @@ def to_html(result: Dict) -> str:
     grade_class = "good" if s["grade"] in ("A", "B") else ("warn" if s["grade"] == "C" else "bad")
     rows = []
     for f in result["weaknesses"]:
-        rows.append(
-            '<div class="w ' + f["severity"] + '"><div class="t"><span class="sev ' + f["severity"] +
-            '">' + _SEV_LABEL[f["severity"]] + '</span> ' + _esc(f["title"]) + '</div><div class="why">' +
-            _esc(f["why"]) + '</div><div class="ctl">Control: ' + _esc(f["control"]) + '</div></div>')
+        rows.append('<tr><td class="sev ' + f["severity"] + '">' + f["severity"].capitalize() + '</td><td><strong>' +
+                    _esc(f["title"]) + '</strong><br>' + _esc(f["why"]) + '</td><td>' + _esc(f["control"]) + '</td></tr>')
     trows = []
     for t in result["threats"]:
         trows.append("<tr><td>" + _esc(t["category_name"]) + "</td><td>" + _esc(t["target_name"]) +
@@ -96,7 +94,7 @@ def to_html(result: Dict) -> str:
         .replace("{{grade}}", s["grade"]).replace("{{grade_class}}", grade_class) \
         .replace("{{zones}}", str(s["zones"])).replace("{{elements}}", str(s["elements"])) \
         .replace("{{flows}}", str(s["flows"])).replace("{{weaknesses}}", str(s["weaknesses"])) \
-        .replace("{{threats}}", str(s["threats"])).replace("{{wrows}}", "\n".join(rows) or "<p>None found.</p>") \
+        .replace("{{threats}}", str(s["threats"])).replace("{{wrows}}", _WEAK.replace("{{rows}}", "\n".join(rows)) if rows else "<p>None found.</p>") \
         .replace("{{trows}}", "\n".join(trows))
 
 
@@ -105,22 +103,24 @@ def _esc(text: str) -> str:
             .replace('"', "&quot;"))
 
 
-_HTML = """<!doctype html><html><head><meta charset="utf-8"><title>Mimar: {{name}}</title>
-<style>body{font:15px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0e1320;color:#e8edf6;margin:0;padding:28px}
-.wrap{max-width:900px;margin:0 auto}h1{font-size:22px}.sum{color:#94a2ba}
-.grade{font-weight:700}.good{color:#46d19e}.warn{color:#ffcb61}.bad{color:#f2607a}
-.w{border:1px solid #263149;border-left:4px solid #263149;border-radius:9px;padding:11px 14px;margin:9px 0;background:#141b2b}
-.w.critical,.w.high{border-left-color:#f2607a}.w.medium{border-left-color:#ffcb61}.w.low{border-left-color:#5a86ff}
-.t{font-weight:600}.why{color:#94a2ba;font-size:13.5px;margin-top:3px}.ctl{color:#7fe4d8;font-size:13px;margin-top:5px}
-.sev{font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;margin-right:6px}
-.sev.critical,.sev.high{background:rgba(242,96,122,.16);color:#f2607a}.sev.medium{background:rgba(255,203,97,.16);color:#ffcb61}
-.sev.low{background:rgba(90,134,255,.16);color:#5a86ff}
-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}th,td{border:1px solid #263149;padding:7px 9px;text-align:left;vertical-align:top}
-th{color:#94a2ba}</style></head><body><div class="wrap">
+_WEAK = "<table><tr><th>Severity</th><th>Weakness</th><th>Control</th></tr>{{rows}}</table>"
+
+_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimar: {{name}}</title>
+<style>
+:root{--paper:#fdfbf5;--ink:#14262e;--soft:#4d666f;--rule:#d3d6cc;--pen:#17404f;--bad:#b3261e;--mid:#8f5300;--good:#1d6b45}
+body{margin:0;padding:40px 24px 64px;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
+main{max-width:1080px;margin:0 auto}h1,h2{color:var(--pen);line-height:1.3}h1{margin:0;font-size:30px}h2{margin:48px 0 0;font-size:22px}
+.grade{font-weight:700}.good{color:var(--good)}.warn{color:var(--mid)}.bad{color:var(--bad)}
+table{width:100%;margin-top:16px;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 24px 12px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:400}.sev{font-weight:700}.critical,.high{color:var(--bad)}.medium{color:var(--mid)}
+tr{break-inside:avoid}
+</style></head><body><main>
 <h1>Mimar threat model: {{name}}</h1>
-<p class="sum"><span class="grade {{grade_class}}">Score {{score}} of 100, grade {{grade}}.</span>
+<p><span class="grade {{grade_class}}">Score {{score}} of 100, grade {{grade}}.</span>
 {{zones}} zones, {{elements}} components, {{flows}} flows, {{weaknesses}} architecture weaknesses, {{threats}} STRIDE threats.</p>
 <h2>Architecture weaknesses</h2>{{wrows}}
 <h2>STRIDE threat register</h2>
 <table><tr><th>Category</th><th>Component</th><th>Threat</th><th>First mitigation</th></tr>{{trows}}</table>
-</div></body></html>"""
+</main></body></html>"""
