@@ -130,7 +130,7 @@ _WEAK = "<table><thead><tr><th>Severity</th><th>Weakness</th><th>Control</th></t
 _HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimar: {{name}}</title>
 <style>
-:root{--paper:#fdfbf5;--ink:#14262e;--soft:#4d666f;--rule:#d3d6cc;--pen:#17404f;--bad:#b3261e;--mid:#8f5300;--good:#1d6b45}
+:root{--paper:#fff;--ink:#10161c;--soft:#47535f;--rule:#d7dde3;--pen:#10161c;--bad:#a8241b;--mid:#80580d;--good:#1b6847}
 body{margin:0;padding:40px 24px 64px;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
 main{max-width:1080px;margin:0 auto}h1,h2{color:var(--pen);line-height:1.3}h1{margin:0;font-size:30px}h2{margin:48px 0 0;font-size:22px}
 .grade{font-weight:700}.good{color:var(--good)}.warn{color:var(--mid)}.bad{color:var(--bad)}

@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://siteq8.github.io/Mimar/">
 <link rel="icon" type="image/svg+xml" href="about/mark.svg">
 <link rel="stylesheet" href="app/styles.css">
-<meta property="og:image" content="https://siteq8.github.io/Mimar/about/share.jpg">
+<meta property="og:image" content="https://siteq8.github.io/Mimar/about/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="about/guide.css">
 </head>
@@ -21,11 +21,11 @@
 <a class="skip" href="#model">Skip to the model</a>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span>Mimar</span><span class="ver" id="ver"></span></a>
+    <a class="brand" href="./"><img src="about/mark.svg" width="36" height="36" alt=""><span>Mimar <span lang="ar" dir="rtl">معمار</span></span></a>
     <nav class="links" aria-label="This page">
       <a class="here" href="#language">The language</a>
       <a class="here" href="#run">Run it</a>
-      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">كيف يعمل</span><span data-l="en" lang="en">How it works</span></a>
       <a href="https://github.com/SiteQ8/Mimar">GitHub</a>
       <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
     </nav>
@@ -34,7 +34,6 @@
 <main class="wrap">
   <section class="intro">
     <h1>Find the weak points of a design <span class="keep">before it is built</span></h1>
-    <p class="lead">Write your system as zones, components and flows. Mimar draws it, grades it, lists the STRIDE threats and names the control that fixes each weakness. Nothing you type leaves your browser.</p>
   </section>
 
   <section class="bench" aria-label="The model and its drawing">
@@ -109,7 +108,7 @@ python3 -m mimar analyze examples/shop.mimar</code></pre>
     <ul class="limits">
       <li>It judges the design you wrote, not the system that is running.</li>
       <li>STRIDE is a checklist. A full register does not prove that every threat was found.</li>
-      <li>The nine checks cover common mistakes in the shape of a design. They will miss a flaw in the logic, and they may question something you accepted on purpose.</li>
+      <li>The checks cover common mistakes in the shape of a design. They will miss a flaw in the logic, and they may question something you accepted on purpose.</li>
     </ul>
   </section>
 
@@ -125,7 +124,7 @@ python3 -m mimar analyze examples/shop.mimar</code></pre>
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p>Mimar is the Arabic word for architect. The shop on this page is made up.</p>
+    <p>Mimar <span id="ver"></span>. The name is the Arabic word for architect, the shop is made up, and nothing you type leaves your browser.</p>
     <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
   </div>
 </footer>

@@ -55,6 +55,16 @@ def find(model: Model) -> List[Dict]:
                 "Place the store behind an application tier that mediates every access, and never expose it to the untrusted zone.",
                 pair))
 
+        # the other way round, sensitive data that leaves with nothing in between
+        if a.kind == "store" and a.sensitive and dst_t <= UNTRUSTED_MAX and src_t > dst_t:
+            findings.append(_finding(
+                "sensitive-store-outbound-" + str(i + 1), "high",
+                "Sensitive data store sends straight to an untrusted zone",
+                "The store " + a.name() + " holds sensitive data and sends it straight to " + b.name() +
+                " in an untrusted zone, with nothing in between to decide what may leave.",
+                "Let a process read the store and send out only what the receiver needs, and log what leaves.",
+                pair))
+
         # an external entity talking straight to a data store
         if a.kind == "entity" and b.kind == "store":
             findings.append(_finding(

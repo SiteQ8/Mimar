@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A sensitive store that sends straight to an untrusted zone is a high weakness. Such a design used to score 100 when the
+  flow was encrypted and authenticated.
 - `encrypted=no`, `authenticated=no` and `sensitive=no` are read as no. They used to count as yes, which hid a weakness or
   made one up.
 - A word that Mimar does not know is named and no longer skipped in silence. `sensitve` on a store used to take its
@@ -9,6 +11,8 @@
 - A hash inside a label belongs to the label. The page used to drop the rest of the line, and the command line refused it.
 - Trust that is not a whole number is refused with its line. The page used to read `trust=high` as zero.
 - Labels may stand in the curly quotes that a phone types, or in single quotes, on the page and on the command line alike.
+- The page is white with one ink and one blue, and the tool begins in the first screen. The page that explains it draws the
+  online shop with every weak flow as thick as the points it takes off, and again after three lines of its model changed.
 - The page is laid out again around the drawing. A flow that passes through a zone
   has a lane of its own, so its line no longer runs across a box, and on a phone the
   boxes shrink to fit.

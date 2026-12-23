@@ -170,6 +170,11 @@ flow api -> orders proto=SQL encrypted authenticated
         fs = weaknesses.find(parse(hardened))
         self.assertEqual(fs, [])
 
+    def test_sensitive_data_that_leaves_straight_from_its_store_is_flagged(self):
+        text = "zone net trust=0\nzone data trust=9\nentity partner in net\nstore s in data sensitive\nstore t in data\nflow %s -> partner encrypted authenticated"
+        self.assertEqual([f["id"] for f in weaknesses.find(parse(text % "s"))], ["sensitive-store-outbound-1"])
+        self.assertEqual(weaknesses.find(parse(text % "t")), [])
+
     def test_flat_architecture_flagged(self):
         flat = """name=F
 zone all trust=5

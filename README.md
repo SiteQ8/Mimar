@@ -1,29 +1,24 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Mimar">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> Mimar | معمار
 
-# Mimar | معمار
+<!-- film -->
+![Ten seconds of Mimar: the file of an online shop is edited in four places, the red lines leave its drawing and its score climbs from 0 to 100](docs/about/flow.gif)
 
-Mimar finds the weak points of a design before it is built. You write a system as trust zones, components and the data flows between them, and it gives back a threat model: the weaknesses in the shape of the design, the STRIDE threats of every part, and the control that fixes each weakness. It runs in the browser and on the command line, and needs nothing but Python 3.9.
+Draw your system from text, and see where it is weak and what fixes it.
 
-Open it at **https://siteq8.github.io/Mimar/**. Nothing you type leaves your browser.
+**[Open it](https://siteq8.github.io/Mimar/)** | [How it works](https://siteq8.github.io/Mimar/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
-![An online shop drawn in four trust zones, with two red flows that carry its most serious weaknesses](docs/screenshot.png)
+You write a system as trust zones, components and the data flows between them. Mimar gives back a threat model: the weaknesses in the shape of the design, the STRIDE threats of every part, and the control that fixes each weakness. It runs in the browser, where nothing you type leaves the page, and on the command line, where it needs nothing but Python 3.9.
 
 ## What it gives you
 
 - **The drawing**, in the browser version. Zones are bands, the least trusted at the top. A flow with a critical or high weakness is red, one with a medium weakness is amber, and a flow that is not encrypted is dashed.
-- **The weaknesses.** Nine checks look at how the parts are arranged. Each finding names the parts involved, says why it matters and gives the control that fixes it. Together they set a score out of 100 and a grade from A to F.
+- **The weaknesses.** The checks look at how the parts are arranged. Each finding names the parts involved, says why it matters and gives the control that fixes it. Together they set a score out of 100 and a grade from A to F.
 - **The STRIDE register.** Every component and every flow, the threats that apply to it, and a first mitigation for each.
 
 ## The model
 
-A model is a short text file. Every line is one statement, and anything after a hash is a comment.
+A model is a short text file. Every line is one statement, and anything after a hash is a comment unless the hash is inside a label.
 
 ```
 name=Online shop
@@ -82,11 +77,12 @@ Architecture weaknesses  (most serious first)
 
 `examples/shop-hardened.mimar` is the same shop with the administrator behind a portal in the application tier and every flow encrypted. It scores 100, with no weaknesses. Reading the two side by side is the quickest way to see what the checks look for. The shop is made up.
 
-## The nine checks
+## The checks
 
 | Weakness | Severity |
 |---|---|
 | Sensitive data store reachable from an untrusted zone | Critical |
+| Sensitive data store sends straight to an untrusted zone | High |
 | External entity has direct data store access | High |
 | The most trusted zone is reachable from an untrusted zone | High |
 | Cleartext flow crosses a trust boundary | High |
@@ -101,7 +97,7 @@ A zone counts as untrusted when its trust is 0 or 1. A critical finding takes 30
 ## Install and use
 
 ```
-pip install https://github.com/SiteQ8/Mimar/releases/download/v0.1.0/mimar-0.1.0-py3-none-any.whl
+pip install https://github.com/SiteQ8/Mimar/archive/refs/heads/main.zip
 ```
 
 Or run it from a clone:
@@ -124,7 +120,7 @@ mimar version
 
 ## Limits
 
-Mimar judges the design you wrote, not the system that is running. STRIDE is a checklist, and a full register does not prove that every threat was found. The nine checks cover common mistakes in the shape of a design: they will miss a flaw in the logic, and they may question something you accepted on purpose. It does not replace a review by people who know the system. It attacks nothing.
+Mimar judges the design you wrote, not the system that is running. STRIDE is a checklist, and a full register does not prove that every threat was found. The checks cover common mistakes in the shape of a design: they will miss a flaw in the logic, and they may question something you accepted on purpose. It does not replace a review by people who know the system. It attacks nothing.
 
 ## Which tool for what
 
@@ -140,41 +136,31 @@ Mimar judges the design you wrote, not the system that is running. STRIDE is a c
 Mimar is the Arabic word for architect.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Mimar is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 5 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), explains how a threat model is built, and chapter 11 lists the design mistakes that keep coming back. Every new check is tried here first, on a weak design and on the same one repaired, and then the mistake joins that list.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The section on anti patterns in the architecture chapter grows with the checks of the tool, and every new check is first tried on two designs, a weak one and a hardened one. It adds:
-
-- STRIDE worked through an online shop part by part, with a first mitigation for each threat (chapter 5, Principles of Security Engineering and Risk)
-- One system designed twice, weak and hardened, to show what a decision costs before anything is built (chapter 9, Application Security and Open Banking)
-- Nine weak shapes a design can take, such as an administrator who reaches the database straight from the internet, each with the control that fixes it (chapter 11, Security Architecture in Practice)
-
-The [About page](https://siteq8.github.io/Mimar/about/) shows where each of these lands in the book.
+Mimar is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+ارسم نظامك من نص، واعرف أين يضعف وكيف تعالجه.
 
-معمار أداة لمن يصمم الأنظمة أو يراجع تصميمها، تكتب لها مناطق النظام ومكوناته وما يجري بينها من بيانات، فترسمه وتبين أين يضعف التصميم وكيف يعالج.
+**[افتحها](https://siteq8.github.io/Mimar/)** | [شرحها](https://siteq8.github.io/Mimar/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+تبدأ نمذجة التهديدات في الفصل التاسع من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) برسم تدفق البيانات وحدود الثقة ثم تطرح أسئلة STRIDE عند كل حد، ومعمار يفعل ذلك من ملف واحد، فجربه على نظام تعرفه وأنت تقرأ، وكلما أضفت إليه فحصا زادت قائمة الأخطاء الشائعة في فصل المعمارية.
 
-تزيد قائمة الأخطاء الشائعة في فصل المعمارية مع فحوص الأداة، وكل فحص جديد يجرب قبل ذلك على تصميمين أحدهما ضعيف والآخر محصن.
-
-- تصميمان للنظام نفسه، ضعيف ومحصن، يرى القارئ فيهما أثر القرار قبل البناء (الفصل 3، إدارة المخاطر)
-- أسئلة STRIDE مطبقة على متجر إلكتروني مكونا مكونا، مع أول علاج لكل تهديد (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- تسعة مواضع يضعف فيها التصميم والضابط الذي يعالج كلا منها، كمدير نظام يصل إلى قاعدة البيانات من الإنترنت مباشرة (الفصل 13، المعمارية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Mimar/about/ar/) موضع كل إضافة من فصول الكتاب.
+معمار من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

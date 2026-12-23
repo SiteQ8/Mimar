@@ -161,6 +161,10 @@
         f.push(finding("exposed-sensitive-store-" + (i + 1), "critical", "Sensitive data store reachable from an untrusted zone",
           "The store " + elName(b) + " holds sensitive data, yet " + elName(a) + " in an untrusted zone can reach it directly. One compromised entry point then reaches the data.",
           "Place the store behind an application tier that mediates every access, and never expose it to the untrusted zone.", pair));
+      if (a.kind === "store" && a.sensitive && dt <= UNTRUSTED_MAX && st > dt)
+        f.push(finding("sensitive-store-outbound-" + (i + 1), "high", "Sensitive data store sends straight to an untrusted zone",
+          "The store " + elName(a) + " holds sensitive data and sends it straight to " + elName(b) + " in an untrusted zone, with nothing in between to decide what may leave.",
+          "Let a process read the store and send out only what the receiver needs, and log what leaves.", pair));
       if (a.kind === "entity" && b.kind === "store")
         f.push(finding("entity-to-store-" + (i + 1), "high", "External entity has direct data store access",
           "The external entity " + elName(a) + " connects straight to the data store " + elName(b) + ", with no application logic in between to check what it is allowed to do.",
@@ -330,7 +334,7 @@
 
   var pen = document.createElement("canvas").getContext("2d");
   function fit(text, room) {
-    pen.font = "600 13px Alexandria, system-ui, sans-serif";
+    pen.font = "700 13.5px Fustat, system-ui, sans-serif";
     if (pen.measureText(text).width <= room) return text;
     while (text.length > 2 && pen.measureText(text + "\u2026").width > room) text = text.slice(0, -1);
     return text.trim() + "\u2026";
@@ -447,7 +451,7 @@
       many(s.weaknesses, "weakness", "weaknesses") + ", " + many(s.threats, "threat") + ", " + many(s.elements, "component") + " in " + many(s.zones, "zone") + "</span>";
     draw();
 
-    byId("weak").innerHTML = !s.elements ? '<p class="none">Nothing to check yet.</p>' : !r.weaknesses.length ? '<p class="none">None of the nine checks found a weakness in this design.</p>' :
+    byId("weak").innerHTML = !s.elements ? '<p class="none">Nothing to check yet.</p>' : !r.weaknesses.length ? '<p class="none">None of the checks found a weakness in this design.</p>' :
       '<table class="found"><thead><tr><th scope="col">Severity</th><th scope="col">Weakness</th><th scope="col">Control</th></tr></thead><tbody>' +
       r.weaknesses.map(function (f) {
         return '<tr><td class="sev ' + f.severity + '">' + cap(f.severity) + '</td><td class="what"><strong>' + esc(f.title) + "</strong><p>" + esc(f.why) + "</p></td><td>" + esc(f.control) + "</td></tr>";

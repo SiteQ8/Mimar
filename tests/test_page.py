@@ -44,6 +44,7 @@ class TestPage(unittest.TestCase):
         models = [_example("shop"), _example("shop-hardened"),
                   "zone all trust=5\nentity u in all\nprocess p in all\nstore d in all sensitive\nflow u -> p\nflow p -> d",
                   "zone a trust=0\nstore s in a sensitive\nprocess p in b\nflow p -> ghost\nflow s -> p",
+                  "zone net trust=0\nzone data trust=9\nentity a in net\nstore s in data sensitive\nflow s -> a encrypted authenticated",
                   "zone net trust=0\nzone data trust=9\nentity a in net\nstore s in data sensitve label=\"Lane #4\" # note\n"
                   "store t in data label=\u201cCard store\u201d sensitive=yes\nstore u in data label='It is Bob\u2019s' sensitive=no\n"
                   "flow a -> t encrypted=no authenticated=true\nflow a -> u encrypted=perhaps, proto\nflow u -> t label=Bob's"]
